@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/logo.svg" alt="Streetball 3v3" width="640">
+</p>
+
 # Streetball 3v3
 
 A 3v3 half-court streetball game for Linux/PC, built with **Godot 4**.
@@ -7,6 +11,16 @@ over LAN, or online through matchmaking.
 Everything on screen is procedural: the court floor texture, the gym, the
 ballers and the sound effects are all generated at runtime (no image or audio
 assets).
+
+## Screenshots
+
+| Main menu | Lobby |
+| --- | --- |
+| ![Main menu](docs/menu.png) | ![Lobby](docs/lobby.png) |
+
+<p align="center">
+  <img src="docs/gameplay.png" alt="Gameplay" width="720">
+</p>
 
 ## Quick start
 
