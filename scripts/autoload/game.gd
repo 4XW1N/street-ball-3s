@@ -100,19 +100,22 @@ func go(path: String) -> void:
 func is_offline() -> bool:
 	return match_config.is_empty() or String(match_config.get("mode", "offline")) == "offline"
 
-## Quick game: local player + five AI ballers, straight into the match.
-func start_offline() -> void:
+## Quick game: local player + AI ballers, straight into the match.
+## team_size: 1 = 1v1, 2 = 2v2, 3 = 3v3 (default).
+func start_offline(team_size := 3) -> void:
+	team_size = clampi(team_size, 1, 3)
+	var names := ["DRE", "KEV", "AJ", "ROOK", "SLY"]
+	var roster := [{"peer": 1, "team": 0, "name": Net.player_name}]
+	var n := 0
+	while roster.size() < team_size * 2:
+		var team := int(roster.size()) % 2
+		roster.append({"peer": 0, "team": team, "name": names[n % names.size()]})
+		n += 1
 	match_config = {
 		"mode": "offline",
 		"room": "",
-		"roster": [
-			{"peer": 1, "team": 0, "name": Net.player_name},
-			{"peer": 0, "team": 1, "name": "DRE"},
-			{"peer": 0, "team": 0, "name": "KEV"},
-			{"peer": 0, "team": 1, "name": "AJ"},
-			{"peer": 0, "team": 0, "name": "ROOK"},
-			{"peer": 0, "team": 1, "name": "SLY"},
-		],
+		"team_size": team_size,
+		"roster": roster,
 	}
 	Net.leave_game()
 	go(SCENE_MATCH)
@@ -134,6 +137,8 @@ func _handle_debug_args() -> void:
 		if a == "--quick":
 			# launch straight into an offline 3s for automated testing
 			_quick = true
+		if a.begins_with("--mode="):
+			_mode = clampi(int(a.trim_prefix("--mode=")), 1, 3)
 		if a == "--walk":
 			# hold move_right for 1.5s after kickoff, then report distance moved
 			_walk = true
@@ -148,6 +153,9 @@ func _handle_debug_args() -> void:
 			_keys = true
 		if a.begins_with("--name="):
 			Net.player_name = a.trim_prefix("--name=").left(18)
+
+		if a.begins_with("--mode="):
+			_mode = clampi(int(a.trim_prefix("--mode=")), 1, 3)
 
 var _quick := false
 var _find := false

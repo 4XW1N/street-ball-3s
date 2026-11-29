@@ -107,18 +107,15 @@ func _ready() -> void:
 		rpc_id(1, "ready_in_match")
 
 func _spawn_roster() -> void:
+	var ts := clampi(int(Game.match_config.get("team_size", 3)), 1, 3)
 	var roster: Array = Game.match_config.get("roster", [])
 	if roster.is_empty():
-		roster = [
-			{"peer": 1, "team": 0, "name": "YOU"},
-			{"peer": 0, "team": 1, "name": "DRE"},
-			{"peer": 0, "team": 0, "name": "KEV"},
-			{"peer": 0, "team": 1, "name": "AJ"},
-			{"peer": 0, "team": 0, "name": "ROOK"},
-			{"peer": 0, "team": 1, "name": "SLY"},
-		]
+		roster = []
+		for i in ts * 2:
+			roster.append({"peer": 1 if i == 0 else 0, "team": i % 2, "name": "YOU" if i == 0 else "AI"})
 	var mp := load("res://scripts/visual/models.gd")
-	for i in 6:
+	var n := maxi(roster.size(), ts * 2)
+	for i in n:
 		var e: Dictionary = roster[i] if i < roster.size() else {"peer": 0, "team": i % 2, "name": "AI"}
 		var p = load("res://scripts/match/player.gd").new()
 		var team := int(e.get("team", i % 2))

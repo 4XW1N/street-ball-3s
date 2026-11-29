@@ -9,6 +9,7 @@ var _status: Label
 var _settings: Control
 var _join: Control
 var _want_queue := false
+var _team_size := 3
 var _name_edit: LineEdit
 var _url_edit: LineEdit
 var _ip_edit: LineEdit
@@ -93,6 +94,17 @@ func _build_ui() -> void:
 	var sep := Control.new()
 	sep.custom_minimum_size = Vector2(0, 18)
 	col.add_child(sep)
+
+	# --- game mode (1v1 / 2v2 / 3v3) -----------------------------------
+	var mode_row := HBoxContainer.new()
+	mode_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	mode_row.add_theme_constant_override("separation", 10)
+	col.add_child(mode_row)
+	for m in [["1v1", 1], ["2v2", 2], ["3v3", 3]]:
+		var mb := _btn(String(m[0]), func(): _set_mode(int(m[1])))
+		mb.custom_minimum_size = Vector2(110, 44)
+		mb.add_theme_font_size_override("font_size", 18)
+		mode_row.add_child(mb)
 
 	for b in [
 		["QUICK GAME", _on_quick],
@@ -202,19 +214,27 @@ func _close_panels() -> void:
 
 # ---------------------------------------------------------------- actions
 
+func _set_mode(n: int) -> void:
+	_team_size = clampi(n, 1, 3)
+	Net.team_size = _team_size
+	Sfx.play("ui")
+	_status.text = "%dv%d selected" % [_team_size, _team_size]
+
 func _on_quick() -> void:
 	Sfx.play("ui")
-	Game.start_offline()
+	Game.start_offline(_team_size)
 
 func _on_find() -> void:
 	Sfx.play("ui")
 	_want_queue = true
+	Net.team_size = _team_size
 	_status.text = "Connecting to matchmaker..."
 	Net.connect_matchmaker(_url_edit.text.strip_edges())
 
 func _on_host() -> void:
 	Sfx.play("ui")
 	Net.leave_game()
+	Net.team_size = _team_size
 	var ip := Net.host_game(PORT)
 	if ip == "":
 		_status.text = "Could not open port %d (already in use?)" % PORT
@@ -261,7 +281,7 @@ func _on_connection_changed(ok: bool) -> void:
 	if ok:
 		if _want_queue:
 			_status.text = "Searching for a game..."
-			Net.queue_match()
+			Net.queue_match(_team_size * 2)
 		else:
 			_status.text = "Connected to matchmaker"
 	elif _want_queue:

@@ -87,13 +87,15 @@ func _style_meters(vp: Vector2) -> void:
 		var total := 0.0
 		var combo := 0
 		var fires := 0
+		var count := 0
 		for p in match_ref.players:
 			if p.team == t:
 				total += p.style
+				count += 1
 				combo = maxi(combo, p.combo)
 				if p.fire_t > 0.0:
 					fires += 1
-		var avg := total / 3.0
+		var avg := total / maxf(float(count), 1.0)
 		var x := 24.0 if t == 0 else vp.x - 24.0 - 300.0
 		var y := 110.0
 		_panel(Rect2(x, y, 300, 66))

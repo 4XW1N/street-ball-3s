@@ -18,6 +18,7 @@ const AI_NAMES := ["AJ", "Dre", "Kev", "Rook", "Sly", "Zae", "Moe", "Tee", "Bo"]
 const CONNECT_TIMEOUT := 7.0
 
 var player_name := "Player"
+var team_size := 3          # 1 = 1v1, 2 = 2v2, 3 = 3v3
 var matchmaker_url := "ws://127.0.0.1:8080"
 var queued := false
 var room_info: Dictionary = {}
@@ -295,22 +296,23 @@ func _send_start(config: Dictionary) -> void:
 func start_match_rpc(config: Dictionary) -> void:
 	match_starting.emit(config)
 
-## Slot 0..5, alternating teams; humans first, remaining slots filled with AI.
+## Slot 0..N, alternating teams; humans first, remaining slots filled with AI.
 func _build_roster() -> Dictionary:
 	var humans := []
 	for p in lobby_peers():
 		humans.append(p)
+	var total := clampi(team_size, 1, 3) * 2
 	var roster := []
 	var i := 0
 	for h in humans:
-		if i >= 6:
+		if i >= total:
 			break
 		roster.append({"peer": int(h["id"]), "team": i % 2, "name": String(h["name"])})
 		i += 1
-	while i < 6:
+	while i < total:
 		roster.append({"peer": 0, "team": i % 2, "name": AI_NAMES[i % AI_NAMES.size()]})
 		i += 1
-	return {"mode": "online", "room": String(room_info.get("room", "")), "roster": roster}
+	return {"mode": "online", "room": String(room_info.get("room", "")), "team_size": team_size, "roster": roster}
 
 # ------------------------------------------------------------------ helpers
 
