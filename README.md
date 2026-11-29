@@ -40,6 +40,16 @@ Or open the project in the Godot 4 editor and press Play.
 Requires Godot 4.7.2 with export templates (override the binary with
 `GODOT=/path/to/godot ./build.sh`).
 
+### Build an Android APK
+
+```sh
+# needs a JDK 17+ and the Android SDK (ANDROID_HOME set)
+godot --headless --path . --export-release "Android" build/android/streetball3s.apk
+```
+
+The prebuilt APK is attached to the [latest release](https://github.com/4XW1N/street-ball-3s/releases/latest)
+as `streetball3s-1.0.0.apk` (sideload it on Android 5.0+).
+
 ## Controls
 
 | Key | Action |
