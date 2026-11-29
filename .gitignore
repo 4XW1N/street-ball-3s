@@ -1,0 +1,14 @@
+# Godot
+.godot/
+export.cfg
+*.import
+
+# Build output
+build/
+
+# Screenshots / temp
+screenshots/
+*.tmp
+
+# OS
+.DS_Store

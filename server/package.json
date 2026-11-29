@@ -1,0 +1,16 @@
+{
+  "name": "halfcourt-3v3-matchmaker",
+  "version": "1.0.0",
+  "description": "Zero-dependency WebSocket matchmaking server for the Halfcourt 3v3 Godot 4 game.",
+  "private": true,
+  "type": "module",
+  "main": "matchmaker.js",
+  "scripts": {
+    "start": "node matchmaker.js",
+    "test": "node --test test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT"
+}
