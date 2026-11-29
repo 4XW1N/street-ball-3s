@@ -79,13 +79,13 @@ func _build_ui() -> void:
 	col.add_child(logo)
 
 	var title := Label.new()
-	title.text = "STREETBALL 3V3"
+	title.text = "STREET BALL 3S"
 	title.label_settings = UiKit.title_settings(78)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(title)
 
 	var sub := Label.new()
-	sub.text = "3v3 HALF-COURT  \u2022  DRIBBLE TRICKS  \u2022  ONLINE PLAY"
+	sub.text = "3s HALF-COURT  \u2022  DRIBBLE TRICKS  \u2022  ONLINE PLAY"
 	sub.label_settings = UiKit.small_settings(20, Color(0.7, 0.8, 1.0, 0.85))
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(sub)

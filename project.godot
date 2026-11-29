@@ -10,8 +10,8 @@ config_version=5
 
 [application]
 
-config/name="Streetball 3v3"
-config/description="3v3 half-court streetball with dribble tricks, ankle-breakers and online matchmaking."
+config/name="Street Ball 3s"
+config/description="3s half-court streetball with dribble tricks, ankle-breakers and online matchmaking."
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.7")
 run/low_processor_mode=false

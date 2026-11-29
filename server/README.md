@@ -1,6 +1,6 @@
-# Halfcourt 3v3 — Matchmaker
+# Street Ball 3s — Matchmaker
 
-A dependency-free WebSocket matchmaking server for the **Halfcourt 3v3**
+A dependency-free WebSocket matchmaking server for the **Street Ball 3s**
 Godot 4 online basketball game.
 
 * **Zero npm dependencies** — the RFC 6455 WebSocket server is implemented

@@ -1,7 +1,7 @@
 {
-  "name": "halfcourt-3v3-matchmaker",
+  "name": "street-ball-3s-matchmaker",
   "version": "1.0.0",
-  "description": "Zero-dependency WebSocket matchmaking server for the Halfcourt 3v3 Godot 4 game.",
+  "description": "Zero-dependency WebSocket matchmaking server for the Street Ball 3s Godot 4 game.",
   "private": true,
   "type": "module",
   "main": "matchmaker.js",

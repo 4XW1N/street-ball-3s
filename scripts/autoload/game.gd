@@ -132,7 +132,7 @@ func _handle_debug_args() -> void:
 		if a.begins_with("--shot_at="):
 			_shot_at = maxf(0.2, float(a.trim_prefix("--shot_at=")))
 		if a == "--quick":
-			# launch straight into an offline 3v3 for automated testing
+			# launch straight into an offline 3s for automated testing
 			_quick = true
 		if a == "--walk":
 			# hold move_right for 1.5s after kickoff, then report distance moved

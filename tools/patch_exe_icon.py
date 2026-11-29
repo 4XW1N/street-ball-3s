@@ -16,7 +16,7 @@ import pefile
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EXE = os.path.join(ROOT, "build", "windows", "streetball3v3.exe")
+EXE = os.path.join(ROOT, "build", "windows", "streetball3s.exe")
 LOGO = os.path.join(ROOT, "assets", "logo.png")
 
 RT_ICON, RT_GROUP_ICON, RT_VERSION, RT_MANIFEST = 3, 14, 16, 24

@@ -146,7 +146,7 @@ func _build_room() -> void:
 
 	# banner over the baseline
 	var banner := Label3D.new()
-	banner.text = "STREETBALL  3V3"
+	banner.text = "STREET BALL  3S"
 	banner.font_size = 200
 	banner.pixel_size = 0.013
 	banner.modulate = Color(0.95, 0.97, 1.0)

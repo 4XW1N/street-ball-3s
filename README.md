@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="assets/logo.png" alt="Streetball 3v3" width="480">
+  <img src="assets/logo.png" alt="Street Ball 3s" width="480">
 </p>
 
-# Streetball 3v3
+# Street Ball 3s
 
-A 3v3 half-court streetball game for Linux/PC, built with **Godot 4**.
+A 3s half-court streetball game for Linux/PC, built with **Godot 4**.
 Dribble tricks, ankle-breakers, shot contests — playable offline against AI,
 over LAN, or online through matchmaking.
 
@@ -26,7 +26,7 @@ assets).
 
 ```sh
 ./run.sh                 # main menu
-./run.sh -- --quick      # straight into an offline 3v3 (debug)
+./run.sh -- --quick      # straight into an offline 3s (debug)
 ```
 
 Or open the project in the Godot 4 editor and press Play.
@@ -34,7 +34,7 @@ Or open the project in the Godot 4 editor and press Play.
 ### Build a Linux binary
 
 ```sh
-./build.sh               # -> build/streetball3v3.x86_64
+./build.sh               # -> build/streetball3s.x86_64
 ```
 
 Requires Godot 4.7.2 with export templates (override the binary with

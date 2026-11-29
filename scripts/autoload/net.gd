@@ -334,7 +334,7 @@ func _try_upnp(port: int) -> void:
 	var ext := u.get_gateway()
 	if ext == null or not ext.is_valid_gateway():
 		return
-	ext.add_port_mapping(port, port, "streetball3v3", "UDP", 0)
+	ext.add_port_mapping(port, port, "streetball3s", "UDP", 0)
 
 ## Test helper used by headless smoke tests.
 func reset_for_test() -> void:

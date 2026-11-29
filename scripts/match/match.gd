@@ -1,6 +1,6 @@
 class_name Match
 extends Node3D
-## Authoritative half-court 3v3 match: rules, possession, tricks, shots and
+## Authoritative half-court 3s match: rules, possession, tricks, shots and
 ## network sync. The host simulates everyone; clients predict their own baller.
 ## Sim nodes are plain Nodes; Arena3D / Player3D / Ball3D / FX3D render them.
 

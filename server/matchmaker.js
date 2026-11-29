@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * matchmaker.js — dependency-free matchmaking server for "Halfcourt 3v3",
+ * matchmaker.js — dependency-free matchmaking server for "Street Ball 3s",
  * a Godot 4 online multiplayer basketball game.
  *
  * The server speaks two protocols:
