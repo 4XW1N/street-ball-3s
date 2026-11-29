@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo.svg" alt="Streetball 3v3" width="640">
+  <img src="assets/logo.png" alt="Streetball 3v3" width="480">
 </p>
 
 # Streetball 3v3
