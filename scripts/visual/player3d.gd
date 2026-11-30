@@ -14,6 +14,7 @@ var _arm_r: Node3D
 var _ring: MeshInstance3D          # control ring on the floor
 var _charge_pivot: Node3D          # shot meter above the head
 var _charge_fill: MeshInstance3D
+var _charge_sweet: MeshInstance3D
 var _charge_mat: StandardMaterial3D
 var _trick_ring: MeshInstance3D
 var _stars: Array = []
@@ -85,16 +86,17 @@ func _build() -> void:
 	_charge_pivot = Node3D.new()
 	_charge_pivot.position = Vector3(0, 6.7, 0)
 	_root.add_child(_charge_pivot)
-	var bg := _boxm(_charge_pivot, Vector3(1.8, 0.2, 0.18), Vector3.ZERO,
+	var bg := _boxm(_charge_pivot, Vector3(1.8, 0.46, 0.18), Vector3.ZERO,
 		Color(0, 0, 0, 0.6))
 	bg.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_charge_fill = _boxm(_charge_pivot, Vector3(1.7, 0.15, 0.16),
+	_charge_fill = _boxm(_charge_pivot, Vector3(1.7, 0.36, 0.16),
 		Vector3(-0.85, 0, 0.01), Color(0.4, 0.9, 1.0))
 	_charge_fill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_charge_mat = _charge_fill.material_override as StandardMaterial3D
-	var sweet := _boxm(_charge_pivot, Vector3(0.07, 0.26, 0.2),
-		Vector3(-0.85 + 1.7 * Player.SWEET, 0, 0.02), Color(0.3, 1.0, 0.5))
-	sweet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# base width 1.0; scaled per frame to the green window for this distance
+	_charge_sweet = _boxm(_charge_pivot, Vector3(1.0, 0.58, 0.2),
+		Vector3.ZERO, Color(0.3, 1.0, 0.5))
+	_charge_sweet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_charge_pivot.visible = false
 
 	# trick sweep ring
@@ -169,10 +171,20 @@ func sync_from(dt: float) -> void:
 		var c := clampf(pl.charge, 0.0, 1.0)
 		_charge_fill.scale.x = maxf(c, 0.02)
 		_charge_fill.position.x = -0.85 + 0.85 * c
-		if absf(pl.charge - Player.SWEET) < 0.1:
+		# green window: wide at the rim, a sliver from deep (same formula
+		# the sim uses, so the bar never lies about what counts)
+		var d := pl.pos.distance_to(Court.HOOP)
+		var half := Player.green_half(d)
+		var lo := maxf(0.0, Player.SWEET - half)
+		var hi := minf(1.0, Player.SWEET + half)
+		_charge_sweet.position.x = -0.85 + 1.7 * (lo + hi) * 0.5
+		_charge_sweet.scale.x = maxf(1.7 * (hi - lo), 0.02)
+		if Player.in_green(pl.charge, d):
 			_charge_mat.albedo_color = Color(0.3, 1.0, 0.5)
+		elif pl.charge < Player.SWEET - half:
+			_charge_mat.albedo_color = Color(0.4, 0.9, 1.0)   # still climbing
 		else:
-			_charge_mat.albedo_color = Color(1.0, 0.45, 0.3)
+			_charge_mat.albedo_color = Color(1.0, 0.45, 0.3)   # overshot
 
 	# trick sweep
 	_trick_ring.visible = pl.state == Player.S.TRICK

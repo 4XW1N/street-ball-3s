@@ -268,6 +268,12 @@ func _input_for(i: int, dt: float, frozen: bool) -> InputState:
 
 func _resolve_actions() -> void:
 	for p in players:
+		# a defender who jumps into the shot path swats it on the spot:
+		# no release, no roll — the ball is just punched loose.
+		if p.charging and p.has_ball:
+			var b := _blocker(p)
+			if b != null:
+				_charge_block(p, b)
 		for ev in p.pending:
 			_resolve_pending(p, ev)
 		p.pending.clear()
@@ -297,42 +303,43 @@ func _shoot(p: Player) -> void:
 
 	if blocker != null:
 		blocker.blocks += 1
-		_ev(["block", {"by": blocker.idx, "at": from + p.facing * 1.5}])
+		_ev(["block", {"by": blocker.idx, "shooter": p.idx,
+			"at": from + p.facing * 1.5}])
 		return
 
-	var pct := _make_pct(p, from, d, pts == 3)
-	var made := _rng.randf() < pct
+	# pure timing: the shot drops only when the meter's line lands in green.
+	# The window shrinks with range, so the rim is a gimme and deep is a dart.
+	var made := Player.in_green(p.charge, d)
 	var dunk := d < 4.6
 	_ev(["shot", {"shooter": p.idx, "from": from, "make": made, "points": pts,
 		"dunk": dunk, "team": p.team}])
 
-func _make_pct(p: Player, from: Vector2, d: float, three: bool) -> float:
-	var pct: float
-	if d < 4.6:
-		pct = 0.93 if _openness(p, 3.0) > 3.0 else 0.74
-	else:
-		pct = (0.52 - d * 0.006) if three else (0.76 - d * 0.013)
-	var nd := _openness(p, 40.0)
-	if nd < 6.0:
-		pct -= 0.26 * (1.0 - nd / 6.0)
-	if d >= 4.6:
-		var acc := 1.0 - clampf(absf(p.charge - Player.SWEET) / 0.3, 0.0, 1.0)
-		pct *= lerpf(0.5, 1.15, acc)
-	if p.combo >= 3:
-		pct += 0.04 * minf(float(p.combo), 6.0)
-	if p.fire_t > 0.0:
-		pct += 0.10
-	return clampf(pct, 0.05, 0.95)
+## Shot swatted out of the shooter's hands mid-charge: the release never
+## happens and the ball is punched loose.
+func _charge_block(p: Player, b: Player) -> void:
+	p.pending.clear()
+	p.charging = false
+	p.charge = 0.0
+	p.set_state(Player.S.RUN, 0.0)
+	b.blocks += 1
+	_ev(["block", {"by": b.idx, "shooter": p.idx, "at": p.pos + p.facing * 1.2}])
 
+## The defender who is airborne inside the shooter's line to the rim.
 func _blocker(p: Player) -> Player:
+	var to_hoop := Court.HOOP - p.pos
+	if to_hoop.length_squared() < 0.04:
+		return null
+	to_hoop = to_hoop.normalized()
 	for o in players:
 		if o.team == p.team:
 			continue
-		if o.state != Player.S.JUMP or o.jump < 0.7:
+		if o.state != Player.S.JUMP or o.jump < 0.45:
 			continue
-		if o.pos.distance_to(p.pos) > 3.8:
+		if o.pos.distance_to(p.pos) > 4.2:
 			continue
-		if (p.pos - o.pos).normalized().dot(o.facing) < 0.1:
+		# must have jumped in FRONT: between the shooter and the hoop
+		var rel := o.pos - p.pos
+		if rel.length_squared() > 0.01 and rel.normalized().dot(to_hoop) < 0.2:
 			continue
 		return o
 	return null
@@ -783,6 +790,12 @@ func _ev_stolen(m: Dictionary) -> void:
 func _ev_block(m: Dictionary) -> void:
 	var by: Player = players[int(m["by"])]
 	var at: Vector2 = m["at"]
+	if m.has("shooter"):
+		# the swat happens before the release, so drop the ball from the
+		# shooter's hands here (host and clients run this same path)
+		var sh: Player = players[int(m["shooter"])]
+		sh.has_ball = false
+		sh.charging = false
 	_active_shot = {}
 	_active_pass = {}
 	ball.state = Ball.B.LOOSE

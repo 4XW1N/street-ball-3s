@@ -85,7 +85,8 @@ func _with_ball() -> void:
 	if d < 5.6 and gap > 3.2:
 		_toward(hoop, true)
 		_events.append(InputState.EV_SHOOT_DOWN)
-		_hold_shoot = 0.14
+		# hold through the gather so the release lands in the green window
+		_hold_shoot = 0.42 + rng.randf() * 0.16
 		return
 
 	# 2. catch-and-shoot when nobody is near
@@ -128,6 +129,7 @@ func _with_ball() -> void:
 	_toward(_spot, false)
 	if d < 22.0 and _cooldown <= 0.0 and rng.randf() < 0.16:
 		_events.append(InputState.EV_SHOOT_DOWN)
+		_hold_shoot = 0.5 + rng.randf() * 0.28
 
 func _off_ball(handler: Player) -> void:
 	_spot_t -= 0.16

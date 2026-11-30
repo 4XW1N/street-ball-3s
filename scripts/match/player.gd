@@ -16,6 +16,16 @@ const SWEET := 0.78
 const JUMP_V := 9.5
 const GRAVITY := 26.0
 
+## Half-width of the green release window: generous at the rim, a sliver from
+## deep. Shared by the sim (make/break) and the meter, so what you see is
+## exactly what counts.
+static func green_half(d: float) -> float:
+	return clampf(0.36 - d * 0.0095, 0.07, 0.34)
+
+## True when the meter's line lands inside the green window.
+static func in_green(charge_v: float, d: float) -> bool:
+	return absf(charge_v - SWEET) <= green_half(d)
+
 ## Trick table: dur (s), range (ft), stun (s), style gain, stamina cost, speed mul.
 const TRICKS := {
 	InputState.EV_TRICK_CROSS: {"name": "CROSSOVER", "dur": 0.44, "range": 4.8, "stun": 0.9, "style": 14, "stam": 6.0, "mul": 1.45, "impact": 0.45},

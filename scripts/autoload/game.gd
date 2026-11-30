@@ -42,6 +42,37 @@ func _ready() -> void:
 	if _find:
 		call_deferred("_find_match")
 
+## Green-release-window assertions for --test_shot; exits 0/1.
+func _shot_test() -> void:
+	var fails := 0
+	var prev := 99.0
+	for d in [1.0, 5.0, 10.0, 15.0, 20.0, 24.0, 28.0, 34.0]:
+		var h := Player.green_half(d)
+		if h > prev + 0.0001:
+			print("FAIL: green_half grew at d=", d, " (", h, " > ", prev, ")")
+			fails += 1
+		prev = h
+	if Player.green_half(1.0) < 0.30:
+		print("FAIL: rim window too small: ", Player.green_half(1.0))
+		fails += 1
+	if Player.green_half(34.0) < 0.069:
+		print("FAIL: deep window vanished: ", Player.green_half(34.0))
+		fails += 1
+	for d in [1.0, 10.0, 24.0, 30.0]:
+		if not Player.in_green(Player.SWEET, d):
+			print("FAIL: SWEET not green at d=", d)
+			fails += 1
+		if Player.in_green(0.0, d):
+			print("FAIL: charge 0 green at d=", d)
+			fails += 1
+	if Player.in_green(1.0, 24.0):
+		print("FAIL: full charge green from 24 ft")
+		fails += 1
+	print("window: rim +-", snappedf(Player.green_half(1.0), 0.01),
+		"  27ft +-", snappedf(Player.green_half(27.0), 0.01))
+	print("shot test: ", ("FAIL x%d" % fails) if fails > 0 else "OK")
+	get_tree().quit(1 if fails > 0 else 0)
+
 func _find_match() -> void:
 	Net.connection_changed.connect(func(ok: bool):
 		if ok:
@@ -136,6 +167,10 @@ func _handle_debug_args() -> void:
 			_shot_path = a.trim_prefix("--shot=")
 		if a.begins_with("--shot_at="):
 			_shot_at = maxf(0.2, float(a.trim_prefix("--shot_at=")))
+		if a.begins_with("--shots="):
+			_shots_left = maxi(1, int(a.trim_prefix("--shots=")))
+		if a.begins_with("--shot_every="):
+			_shot_every = maxf(0.1, float(a.trim_prefix("--shot_every=")))
 		if a == "--quick":
 			# launch straight into an offline 3s for automated testing
 			_quick = true
@@ -160,6 +195,9 @@ func _handle_debug_args() -> void:
 			touch = true
 		if a == "--no_touch":
 			touch = false
+		if a == "--test_shot":
+			# assert the green release window, then exit 0/1 (CI)
+			call_deferred("_shot_test")
 
 var _quick := false
 var _find := false
@@ -167,6 +205,9 @@ var _keys := false
 var _keys_t := 0.0
 var _keys_step := 0
 var _shot_at := 1.6
+var _shots_left := 1
+var _shot_n := 0
+var _shot_every := 1.0
 var _walk := false
 var _lanhost := false
 var _mode := 0
@@ -280,8 +321,18 @@ func _take_shot() -> void:
 		print("[GAME] menu children: ", names)
 	print("[GAME] all root: ", get_tree().root.get_children().map(func(n): return n.name))
 	var img := get_viewport().get_texture().get_image()
-	img.save_png(_shot_path)
-	get_tree().quit()
+	_shot_n += 1
+	if _shots_left > 1:
+		# burst mode: index each frame so one run can catch a short-lived
+		# moment (e.g. the shot meter mid-charge)
+		img.save_png("%s_%02d.png" % [_shot_path.get_basename(), _shot_n])
+	else:
+		img.save_png(_shot_path)
+	_shots_left -= 1
+	if _shots_left > 0:
+		get_tree().create_timer(_shot_every).timeout.connect(_take_shot)
+	else:
+		get_tree().quit()
 
 func _process(delta: float) -> void:
 	if _keys:
