@@ -8,6 +8,7 @@ var match_ref: Match = null
 var _font: Font
 var _big: Font
 var _click := Rect2()
+var _click2 := Rect2()
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -18,6 +19,34 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	queue_redraw()
+
+## The pause / game-over cards are drawn, not real Buttons: wire the taps
+## (touch on phones, mouse everywhere). The touch pad hides while an overlay
+## is up, so nothing else swallows these events first.
+func _unhandled_input(event: InputEvent) -> void:
+	if match_ref == null:
+		return
+	var pos := Vector2(-1, -1)
+	var down := false
+	if Game.touch and event is InputEventScreenTouch:
+		down = event.pressed
+		pos = event.position
+	elif not Game.touch and event is InputEventMouseButton \
+			and event.button_index == MOUSE_BUTTON_LEFT:
+		down = event.pressed
+		pos = event.position
+	if not down or pos.x < 0.0:
+		return
+	if match_ref.paused:
+		if _click2 != Rect2() and _click2.has_point(pos):
+			Sfx.play("ui")
+			match_ref._leave()
+		elif _click.has_point(pos):
+			Sfx.play("ui")
+			match_ref.paused = false
+	elif match_ref.phase == Match.Phase.GAMEOVER and _click.has_point(pos):
+		Sfx.play("ui")
+		match_ref._leave()
 
 # ------------------------------------------------------------------ draw
 
@@ -118,6 +147,12 @@ func _style_meters(vp: Vector2) -> void:
 # controls ---------------------------------------------------------------
 
 func _controls(vp: Vector2) -> void:
+	if Game.touch:
+		# the on-screen buttons carry their own labels; one line is enough
+		_text("HOLD SHOOT to aim   J crossover   K stepback   L drive   J+L euro   PASS calls it",
+			Vector2(vp.x * 0.5, 104), 14, Color(1, 1, 1, 0.55),
+			HORIZONTAL_ALIGNMENT_CENTER, vp.x - 60)
+		return
 	_panel(Rect2(12, vp.y - 96, 730, 92))
 	var lines := [
 		"WASD move   SHIFT sprint   SPACE shoot / block",
@@ -138,6 +173,8 @@ func _local_meter(vp: Vector2) -> void:
 		return
 	var x := vp.x - 324.0
 	var y := vp.y - 130.0
+	if Game.touch:
+		y = 186.0   # clear of the action button cluster
 	_panel(Rect2(x, y, 300, 106))
 	_text(p.pname, Vector2(x + 16, y + 26), 18, Color(1, 1, 1, 0.95), HORIZONTAL_ALIGNMENT_LEFT, 268)
 	_text("PTS %d   TRICKS %d   STEALS %d" % [p.pts, p.tricks_landed, p.steals],
@@ -174,9 +211,13 @@ func _pause(vp: Vector2) -> void:
 	draw_rect(Rect2(0, 0, vp.x, vp.y), Color(0, 0, 0, 0.72))
 	_text("PAUSED", Vector2(vp.x * 0.5, vp.y * 0.36), 64, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 900)
 	var r1 := _button(vp * 0.5 + Vector2(-160, 60), Vector2(320, 58), "RESUME")
-	_text("ENTER resume    Q quit to menu", Vector2(vp.x * 0.5, vp.y * 0.5 + 150), 17,
+	var r2 := _button(vp * 0.5 + Vector2(-160, 130), Vector2(320, 58), "QUIT TO MENU")
+	var hint := "ENTER resume    Q quit to menu" if not Game.touch \
+		else "TAP RESUME OR QUIT"
+	_text(hint, Vector2(vp.x * 0.5, vp.y * 0.5 + 215), 17,
 		Color(1, 1, 1, 0.6), HORIZONTAL_ALIGNMENT_CENTER, 800)
 	_click = r1
+	_click2 = r2
 
 func _game_over(vp: Vector2) -> void:
 	draw_rect(Rect2(0, 0, vp.x, vp.y), Color(0, 0, 0, 0.78))
@@ -199,8 +240,8 @@ func _game_over(vp: Vector2) -> void:
 		y += 24
 
 	var r := _button(vp * 0.5 + Vector2(-170, vp.y * 0.19), Vector2(340, 60), "BACK TO MENU")
-	_text("ENTER", Vector2(vp.x * 0.5, vp.y * 0.9), 16, Color(1, 1, 1, 0.5),
-		HORIZONTAL_ALIGNMENT_CENTER, 300)
+	_text("ENTER" if not Game.touch else "TAP", Vector2(vp.x * 0.5, vp.y * 0.9), 16,
+		Color(1, 1, 1, 0.5), HORIZONTAL_ALIGNMENT_CENTER, 300)
 	_click = r
 
 # helpers -----------------------------------------------------------------

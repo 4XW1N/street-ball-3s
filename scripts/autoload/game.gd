@@ -26,9 +26,11 @@ var settings := {
 var match_config := {}
 
 var _shot_path := ""
+var touch := false
 
 func _ready() -> void:
 	_build_input_map()
+	touch = OS.has_feature("mobile")
 	_handle_debug_args()
 	if _shot_path != "":
 		# Take a screenshot shortly after the game is up, then quit.
@@ -153,9 +155,11 @@ func _handle_debug_args() -> void:
 			_keys = true
 		if a.begins_with("--name="):
 			Net.player_name = a.trim_prefix("--name=").left(18)
-
-		if a.begins_with("--mode="):
-			_mode = clampi(int(a.trim_prefix("--mode=")), 1, 3)
+		if a == "--touch":
+			# force the on-screen controls (desktop test)
+			touch = true
+		if a == "--no_touch":
+			touch = false
 
 var _quick := false
 var _find := false
@@ -165,6 +169,7 @@ var _keys_step := 0
 var _shot_at := 1.6
 var _walk := false
 var _lanhost := false
+var _mode := 0
 var _walk_state := 0
 var _walk_t := 0.0
 var _walk_p0 := Vector2.ZERO

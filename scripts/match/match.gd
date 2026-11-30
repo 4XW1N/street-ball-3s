@@ -94,6 +94,17 @@ func _ready() -> void:
 		layer.add_child(hud)
 		add_child(layer)
 
+	# Thumbstick + action buttons for touch devices, above the HUD.
+	if Game.touch:
+		var tcp := load("res://scripts/match/touch_controls.gd")
+		if tcp != null:
+			var tc = tcp.new()
+			tc.match_ref = self
+			var tlayer := CanvasLayer.new()
+			tlayer.layer = 21
+			tlayer.add_child(tc)
+			add_child(tlayer)
+
 	ball.players = players
 	_layout(0, _closest_to(0, Court.CHECK))
 	start_check(0)
